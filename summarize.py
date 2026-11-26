@@ -80,11 +80,19 @@ def docs():
             continue
         e = d.setdefault(u, {"url": u, "title": c.get("title"), "meeting_date": c.get("meeting_date"),
                              "meeting_type": c.get("meeting_type"), "meeting_name": c.get("meeting_name"),
-                             "agenda_item": c.get("agenda_item"), "_chunks": []})
+                             "agenda_item": c.get("agenda_item"), "_chunks": [], "_source": c.get("source")})
         e["_chunks"].append((c.get("chunk_idx", 0), c.get("text", "")))
     for e in d.values():
-        e["text"] = " ".join(t for _, t in sorted(e["_chunks"]))[:TEXT_CAP]
-        del e["_chunks"]
+        # The extracted text the chunks were cut from, when it is on disk. Joining the
+        # chunks repeats ~100 tokens at every boundary (build_index's overlap), so an
+        # agent summing a listing from the joined text overcounts: on 2026-11-17 the
+        # check register's joined text ran 1,506 lines against the file's 1,317.
+        src = ROOT / "_text" / f"{e['_source']}.txt" if e.get("_source") else None
+        if src is not None and src.exists():
+            e["text"] = src.read_text(encoding="utf-8", errors="replace")[:TEXT_CAP]
+        else:
+            e["text"] = " ".join(t for _, t in sorted(e["_chunks"]))[:TEXT_CAP]
+        del e["_chunks"], e["_source"]
     return d
 
 

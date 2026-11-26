@@ -96,11 +96,31 @@ validation on 10-20, and both are worth keeping:
   digits must appear in that document's extracted text (commas removed), or the summary
   must say it is computed. On 10-20 the only misses were the year, dates taken from file
   titles, and computed aggregates that were labelled as such.
-- **A computed aggregate reconciles to a printed total.** Extracted listings repeat lines
-  where pages overlap, so summing extracted lines overcounts. The P-card agent dropped the
-  repeats and matched the printed $334,099.07 exactly; the check-register agent used the
-  printed per-check totals, which add up to all 13 fund totals and the $10,530,877.28
-  report total.
+- **A computed aggregate reconciles to a printed total.** The P-card agent matched the
+  printed $334,099.07 exactly; the check-register agent used the printed per-check totals,
+  which add up to all 13 fund totals and the $10,530,877.28 report total. The repeated lines
+  those agents had to drop were not in the documents: the batch `text` was the document's
+  chunks joined end to end, and `build_index.py` overlaps chunks by ~100 tokens, so every
+  boundary repeated. Since 2026-11-26 `--prep-batches` hands over the extracted file
+  (`_text/<meeting>/<file>.txt`) instead; on 11-17 the September register's 939 lines in that
+  file summed to every printed fund total with nothing to drop.
+
+Three more from 2026-11-17:
+
+- **A workshop's documents come back to the regular meeting byte for byte.** Five of 11-17's 20
+  (the audit report and slides, the Athens bid tabs, both Ford quotes) had the same SHA-1 as
+  11-10 files already summarized. Carry the summary over rather than paying for a new one, but
+  re-point every meeting reference (date, "workshop", agenda number): replace each one with an
+  assertion that it occurs exactly once, then list every surviving mention of the old meeting.
+  Same bytes can carry a different name: 11-17's "F-350 Chassis XL 4x2 … with upfit" is 11-10's
+  "F-350 XL 4x4 … 8 ft. box + PLOW", and the summary says the quote is for the 4x4.
+- **The extension can lie.** "September 2026 P Card Report.pdf" is an Excel workbook. The PDF
+  reader returned nothing, `_text/_skipped.txt` said "(empty extraction)", and the document
+  never reached D1: the pending count was 19 for 20 downloads. `extract_all.py` now goes by
+  magic bytes where they contradict an unambiguous extension. Compare step 2's `empty` count
+  with what was downloaded.
+- **The summaries go into D1 before the transcript is started**, because the keyterm refresh
+  reads them (TRANSCRIPTION, "Before you transcribe").
 
 ## BoardDocs deep-link map
 
@@ -298,7 +318,8 @@ python3 transcription/upload_videos.py <mp4> --title "<channel title>" \
   --date <date> --name "<D1 meeting_name>"
 python3 transcription/playlists.py --add <youtube-id> --date <date>   # year playlist (50 units)
 
-# 4. transcript (refreshes the keyterm index first, then skips what already exists)
+# 4. transcript (refreshes the keyterm index first, from the summaries step 1 stored --
+#    it stops if there are none -- then skips what already exists)
 #    run_meeting.sh pulls audio from YouTube, which fails while a fresh upload is still
 #    processing -- transcode the local file first and the runner skips that step:
 ffmpeg -i tsd_<date>.mp4 -vn -ac 1 -ar 16000 -b:a 64k <workdir>/tsd_<date>.mp3

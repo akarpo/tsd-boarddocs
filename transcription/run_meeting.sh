@@ -34,7 +34,15 @@ if [ ! -s "$WD/$BASE.transcript.json" ]; then
   # history -- the 2026-08-18 lease award went to a firm the recognizer had
   # never been shown, because the corpus-wide list had no reason to rank it.
   # Runs before transcription or it does nothing for this meeting.
-  python3 "$HERE/../scripts/keyterms_index.py" --meeting "$DATE" --add || true
+  # Exit 3 = the meeting has no stored summaries, so the packet was never read: stop,
+  # since transcribing now wastes the run (2026-11-17's first pass). Other failures (a
+  # D1 hiccup) still fall through to the existing index, as before.
+  rc=0; python3 "$HERE/../scripts/keyterms_index.py" --meeting "$DATE" --add || rc=$?
+  if [ "$rc" -eq 3 ] && [ "${ALLOW_NO_PACKET_KEYTERMS:-0}" != "1" ]; then
+    echo "[$DATE] stopping: store the meeting's summaries first (summarize.py --store-dir)," >&2
+    echo "         or set ALLOW_NO_PACKET_KEYTERMS=1 for a meeting with no documents." >&2
+    exit 1
+  fi
   # Emit to the file transcribe_meeting.py actually reads, merged with the
   # curated list. Emitting anywhere else grows the index and changes nothing,
   # which is how this would have silently done nothing on the next meeting.

@@ -12,7 +12,7 @@ const pad = (i) => String(i).padStart(3, '0')
 
 const prompt = (i) => `You are writing archival summaries of Troy School District (Michigan) Board of Education documents for a public search-and-AI site. Accuracy and specificity matter — these are the primary searchable artifact for each document.
 
-Read the file ${inDir}/batch_${pad(i)}.json with the Read tool. It is a JSON array of documents; each has: url, title, meeting_date, meeting_type, meeting_name, agenda_item, and text (the document's extracted text — may be OCR, may be truncated at 6000 chars).
+Read the file ${inDir}/batch_${pad(i)}.json with the Read tool. It is a JSON array of documents; each has: url, title, meeting_date, meeting_type, meeting_name, agenda_item, and text (the document's extracted text, possibly OCR, capped at 200,000 characters; it is the same file as _text/<meeting folder>/<file name>.txt under the corpus root, so a listing can be summed from it without repeats).
 
 For EACH document write three summary tiers, in neutral factual prose (do NOT start with "This document"):
 - "paragraph": 2-4 sentences (~60-90 words). What the document is plus its most important fact(s). Shown in search results.

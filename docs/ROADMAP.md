@@ -4,52 +4,40 @@ Open work, newest planning first. This is the single forward-looking list — `C
 records what happened, this records what has not. When an item ships, move a line to the
 changelog and delete it here rather than leaving a checked box behind.
 
-Last reviewed **2026-11-14**.
+Last reviewed **2026-11-26**.
 
 ---
 
 ## Where things stand
 
-### Next session: start here (written 2026-11-26)
+### Next session: start here (written 2026-11-26, after the QA pass)
 
-1. **The 2026-11-17 regular meeting is in end to end** (2026-11-26; see the changelog): documents,
-   summaries, `2H3Dt7bWgSU` with captions and 16 chapters, transcript in D1, the September register
-   on tsd-checkregister. Only the owner's step is left: posting the Facebook notes (Word pair on the
-   Desktop, source `facebook/2026-11-17.md`). Next meetings: workshop December 1 (Troy High, 6 p.m.),
-   regular meeting December 15.
-2. **Keyterms come from stored summaries.** `keyterms_index.py --meeting` reads the `summaries`
-   table, so a transcript run before `summarize.py --store-dir` gets none of its packet's terms.
-   11-17's first run did exactly that ("Girl Botz" as "Girl Bots"/"Girl Scouts" 18 times) and was
-   re-run. `run_meeting.sh` does not check; it should refuse when the meeting has no summaries.
-3. **`summarize.py --prep-batches` text repeats ~100 tokens at every chunk boundary** (it joins
-   overlapping chunks). Agents summing a listing from the batch `text` overcount; on 11-17 all three
-   used the `_text` files instead. Fix: build the batch text from `_text/<meeting>/<file>.txt`.
-4. **Caption drain of 2026-11-15:** `drain.log` reports all three tracks (02-03, 04-07, 08-18)
-   "updated" and the queue empty; not yet confirmed against YouTube with `caption_status.py`.
-
-### Start-here list of 2026-11-14 (kept until its items are confirmed)
-
-1. **Three caption tracks owe one line each: 2026-02-03, 2026-04-07, 2026-08-18.** A drain was
-   armed for 2026-11-15 03:15 ET (`scratch/caption-drain/`, gitignored). First look:
-   `tail -3 scratch/caption-drain/drain.log`. Then confirm against YouTube (50 units a date):
-   `python3 transcription/caption_status.py 2026-02-03 2026-04-07 2026-08-18`. For each STALE:
-   `python3 transcription/upload_captions.py --only DATE` (450 units). A 403 means the day's quota
-   is spent; it resets at 3 a.m. ET, and anything a 3:15 drain pushes counts against that day.
-   D1 and `transcripts/` already carry these lines; only the YouTube tracks lag.
-2. **The 2026-11-14 strategic planning retreat** happened after this pass: once BoardDocs has its
-   documents, `scripts/ingest_meeting.sh 2026-11-14` (the chain in OPERATIONS.md; it skips meetings
-   already in D1), and look for a recording (the owner's Teams file, as for 11-10, if there is no
-   broadcast). The 2026-11-10 5 PM special meeting has neither documents nor a recording.
+1. **The 2026-11-17 regular meeting is in end to end** (see the changelog): documents, summaries,
+   `2H3Dt7bWgSU` with captions and 16 chapters, transcript in D1, the September register on
+   tsd-checkregister; all re-verified in the 11-26 QA pass. **Owner's step:** post the Facebook
+   notes (Word pair on the Desktop, source `facebook/2026-11-17.md`). If the post is edited live,
+   bring the source into line (FACEBOOK_NOTES rule 13). Next meetings: workshop Tuesday,
+   December 1 (Troy High, 6 p.m.), regular meeting Tuesday, December 15.
+2. **`propose_fixes.py` does not read attendance.** With 11-17 in the library, Potts's reference
+   rose from 0.37 to 0.54 and the tool proposed ten 2026-09-01 lines to her, though that meeting's
+   spec records her absent (not applied). Give specs a structured `absent: [...]` list (09-01:
+   Potts; 11-17: Philippart; backfill from the notes) and have the tool refuse moves onto an
+   absent trustee. Until then, read the spec's notes before accepting a move onto a trustee.
 3. **Owner decisions waiting** (items under "Next"): one spelling per speaker, and the eight held
    renames to settle on video.
+
+The 2026-11-14 start-here list is closed: the three caption tracks it owed (02-03, 04-07, 08-18)
+are current on YouTube (`caption_status.py`, 2026-11-26; drained 2026-11-15 08:20 UTC), and the
+11-14 strategic planning retreat has no documents beyond the public-comment guidelines and no
+recording (BoardDocs and TelVue, 2026-11-26).
 
 **The archive's speaker attribution was corrected on 2026-11-13/14** by the voice library: 27 of the
 32 meetings from 2025-01-21 to 2026-08-18, 177,171 words changed speaker (see the changelog and
 /transcription). The 2026-11-14 QA pass found the one hand-settled meeting in the span (07-22) wrong,
 a name the 11-13 republish had dropped (08-18), and 12 more lines the corrected library could place.
-D1 and `transcripts/` match every spec line for line. **Three caption tracks are queued**
-(2026-02-03, 2026-04-07, 2026-08-18: one line each) for the 2026-11-15 03:15 ET quota reset
-(`scratch/caption-drain/arm.sh`, nohup; if the machine slept or rebooted, run `drain.sh` after 3 a.m.).
+D1 and `transcripts/` match every spec line for line, and every caption track is current: the last
+three (2026-02-03, 2026-04-07, 2026-08-18) drained at the 2026-11-15 quota reset and were confirmed
+with `caption_status.py` on 2026-11-26.
 
 **The 2026-11-10 workshop is ingested through chapters** (2026-11-13): 9 documents summarized
 (the tenth, an Athens award recommendation, 400s on BoardDocs itself), the owner's Microsoft
@@ -57,9 +45,10 @@ Teams recording on YouTube as `gQwqU5icsIo`, a 3:14 transcript with every cluste
 audit flags), captions, 40 numbered chapters, description pushed, Facebook post and first comment
 published in the group (`facebook/2026-11-10.md`). The identifier had put Matt Haupt's name on Emina
 Alic's cluster; name plates in the room camera's close-ups settled it, and a second pass the owner
-asked for split Melton out of Zendler's cluster and left 194 unsettled lines unidentified. The 2026-11-10 5 PM special meeting has no attachments and no
-recording, and the 2026-11-14 strategic planning retreat was left for after it happens (a
-meeting already in D1 is skipped by `--skip-ingested`). See the changelog. On 2026-11-14 the
+asked for split Melton out of Zendler's cluster and left 194 unsettled lines unidentified. The 2026-11-10 5 PM special meeting and the 2026-11-14 strategic
+planning retreat have no attachments and no recording (checked 2026-11-26). TelVue has since
+posted its own broadcast of the 11-10 workshop (`1068442`, 3:06:32); the archive keeps the Teams
+version. See the changelog. On 2026-11-14 the
 post's aide figure was corrected (158 to 104, not "almost 160" cut), every other figure was traced,
 and the live post was diffed word for word against the source (FACEBOOK_NOTES rules 12-13).
 

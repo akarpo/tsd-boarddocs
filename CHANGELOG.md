@@ -5,6 +5,45 @@ Versioning is loosely semantic; tags are pushed to GitHub (`git tag vX.Y.Z`).
 
 ## [Unreleased]
 
+### Documentation and QA pass — 2026-11-26
+
+- **Clean:** 3,411 documents = 3,411 summaries = 3,411 `sum:` rows; 45,796 chunks (+320 for
+  11-17 on the 11-14 count), 0 duplicate ids, 0 documents without a summary or summaries without a
+  document. The local index (11-10 and 11-17 only) equals D1 chunk for chunk, 450 of 450. 50
+  recordings / 23,597 utterances / 728 chapters, every recording with both, 0 orphan dates.
+  `qa_numbers.py` unchanged (16 COVERED / 11 ORDER over 48 meetings; nothing from 11-17). 10 of 10
+  Office previews since 11-10; 20 of 20 11-17 files carry a BoardDocs deep link.
+- **11-17 re-verified end to end:** D1's 141 lines equal the spec rebuilt through the shared namer;
+  `transcripts/` byte for byte; the live caption track, downloaded, equals the local SRT cue for cue
+  (141, identical text and speaker tags, 27 cues with the corrected names); the live description
+  equals the Facebook first comment line for line; `/api/meetings` and `/api/recording` serve the
+  meeting (20 documents, 16 chapters, 141 lines); the 20 stored summaries equal the validated files.
+  The September register is live on tsd-checkregister, whose README had stopped at the July build
+  (229,154 lines); now 230,836 / 159 registers / 52 tracked PDFs (422c6a6).
+- **The library re-check found a false proposal.** `propose_fixes.py` over 11-17, 10-20, 10-06,
+  09-22 and 09-01: nothing for the first four, but ten 09-01 lines (317 words, mostly Zendler's)
+  proposed for Potts, who was absent that night by the spec. The cause is today's meeting: its five
+  strong Potts lines lifted her reference from 0.37 to 0.54 (re-running without 11-17 gives only
+  the older 7-line Janicki/Zendler proposal). Not applied; ROADMAP item for an `absent` list the
+  tool honours.
+- **The extractor change holds:** renamed copies of a real .docx, .pdf and .xlsx (each under the
+  other two's extensions) extract exactly like the originals, and the originals are unchanged.
+- **Two tool gaps from 11-17 closed.** `keyterms_index.py --meeting` exits 3 when the meeting has no
+  stored summaries (its packet source), and `run_meeting.sh` stops on it
+  (`ALLOW_NO_PACKET_KEYTERMS=1` for a meeting with no documents); checked on 11-14 (3) and 11-17
+  (0). `summarize.py --prep-batches` hands agents the extracted `_text` file instead of the joined
+  chunks, which repeated ~100 tokens at every boundary: the September register is 1,317 lines, as
+  in the file (1,506 joined). OPERATIONS no longer blames those repeats on page overlap, and the
+  workflow prompt no longer says the text may be cut at 6,000 characters.
+- **Docs:** TRANSCRIPTION (keyterms need stored summaries; 11-17's lessons: a guest gets the nearest
+  library voice, one cluster held three people, a cabinet member off the roster still speaks, an
+  absence from the chair; a new settled meeting changes the library; season coverage to 11-26; the
+  checklist), OPERATIONS (summary reuse for byte-identical files, the extension that lied, the
+  chain's order), FACEBOOK_NOTES rules 15-16 ("most of the meeting" is a measurement; no quoting an
+  unidentified line), TOOLING (the 11-17 example and three behaviour changes), ROADMAP (start-here
+  rewritten; the 11-14 list closed: the three caption tracks are current, confirmed on YouTube; the
+  retreat has no documents or recording), PROMPT_HISTORY (this session).
+
 ### Meeting 2026-11-17 (regular) end to end — 2026-11-26
 
 - 20 of 21 documents crawled, extracted, in R2 and D1 (9 Office previews), all summarized: five

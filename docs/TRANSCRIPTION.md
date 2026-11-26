@@ -49,6 +49,14 @@ from the packet about to be transcribed, among them the students' names the chai
 aloud from the National Merit resolution. Fixed the same day. Read the `NOTE:` line the
 emit prints, and spot-check a few of the meeting's own names in the emitted file.
 
+**The packet is read from the stored summaries, so store them first.** `--meeting` scans the
+`summaries` table, not the documents. On 2026-11-17 the transcript was run straight after the
+document ingest, before `summarize.py --store-dir`: "0 candidate terms" looked like a meeting
+with no vocabulary, and "Girl Botz" came out as "Girl Bots" and "Girl Scouts" 18 times. After
+storing, the same scan found 69 new terms and the re-run spelled the team right 18 of 19 times
+(about $0.40). Since 2026-11-26 `--meeting` exits 3 when the meeting has no stored summaries and
+`run_meeting.sh` stops on it (`ALLOW_NO_PACKET_KEYTERMS=1` for a meeting with no documents).
+
 **Keyterms only help where a word is spoken.** That same meeting's winning bidder
 appears throughout the packet and twice in 71 minutes of audio, so a fuller list
 changed its transcript not at all. Count the term in an existing transcript before
@@ -340,6 +348,33 @@ no audit flag showed:
 `propose_fixes.py`'s HELD lines now say which bar a rename missed (a non-target such as a
 director, an unusable reference, or the score); it used to print "median 0.83 < 0.56" for all three.
 
+**2026-11-17: the first meeting settled with the library from the start.** A one-hour regular
+meeting, 16 clusters, worked with `transcription/examples/2026-11-17/reattrib.py` (the 11-10
+method: library voices blended with this meeting's anchored turns, every line classified
+KEEP / MOVE / UNSURE / SHORT). Four things worth carrying forward:
+
+- **A guest gets the nearest library voice.** Cluster H, the Plante Moran presenter's ten-minute
+  audit report, scored as Matt Haupt on all three of its long lines (`cluster_check.py`: REMAP).
+  The frame settled it in one look: H is a man at the podium, Haupt sits at the dais. A guest has
+  no reference, so the library can only name him wrongly; a REMAP onto a trustee during a
+  presentation is a prompt to grab a frame, never a fix.
+- **One cluster, three people.** C held the Girl Botz coach's three long podium turns, five of
+  Potts's lines (her motion, her comments) and two of DiPilato's answers. A time `split` at the
+  coach's exit plus `reassign` rows for DiPilato expressed it.
+- **Trimming the roster does not remove the person.** DiPilato was left off the identification
+  roster (no curriculum item; the auditor took her slot) and answered the Athens parking
+  questions anyway. The library named her (0.63-0.64, margins of 0.19 or more), and Trudel's
+  "We'll let Christine figure that out" (0:32:19) is the hand-off that agrees. Drop a cabinet
+  member only for a guest who will certainly speak, and expect them anyway.
+- **Philippart's absence came from the chair**, not from a missing cluster: the coach thanked
+  her and the chair said "she's not here today" (0:06:31); every vote was 6-0.
+
+**A new settled meeting changes the library too (QA 2026-11-26).** 11-17's five strong Potts
+lines lifted her reference from unusable (median 0.37) to 0.54, and `propose_fixes.py` then
+proposed moving ten 2026-09-01 lines (317 words, mostly Zendler's) to Potts, who was absent that
+night by that meeting's own spec. Not applied. The tool does not read attendance, so a recorded
+absence is the check: read the spec's notes before accepting any move onto a trustee.
+
 `speakers.json` (see `transcription/examples/2026-07-22/`) is the reconciliation
 record: `speakers[]` feeds the API (`description` strongly guides matching),
 `mapping` stores the resolved result, `overrides` pins corrections,
@@ -447,11 +482,11 @@ minutes say Ryan Stasinski and Brian Fahnestock. The era pass found Fahnestock,
 and found `Katie Starn` where the chair had announced "Katie Skarn", turning two
 speakers that had been demoted to `Public commenter` back into named teachers.
 
-## Season coverage (as of 2026-11-14)
+## Season coverage (as of 2026-11-26)
 
-**49 recordings are on the site, and each has the "English (speaker-attributed)" caption
-track on YouTube**: 47 board meetings (2024 and 2025 complete, 2026 through the
-2026-11-10 workshop) and the two League of Women Voters candidate forums (2024-09-25,
+**50 recordings are on the site, and each has the "English (speaker-attributed)" caption
+track on YouTube**: 48 board meetings (2024 and 2025 complete, 2026 through the
+2026-11-17 regular meeting) and the two League of Women Voters candidate forums (2024-09-25,
 2026-09-24). Attribution for 2025-01-21..2026-08-18 was corrected by the voice library on
 2026-11-13/14 (27 meetings, 177,171 words changed speaker; see "The archive pass" above). Each new meeting is captioned as it is added
 (`upload_captions.py --only <date>`). The 2026-09-25 audit pushed 15 tracks
@@ -468,11 +503,13 @@ captions" below.
   specials, and the Jul 16 and Aug 20 regulars — have no recording located
   anywhere; `manifest_2024.json` records them as `src: null` with a note.
 
-- **2026 — complete through November 10.** All 18 recorded meetings (8 workshops,
-  10 regulars) live on the site with embed + named transcript + chapters, and
-  caption tracks ("English (speaker-attributed)") on all 18 YouTube videos. The
-  Nov 10 workshop came from the owner's Teams recording of the room camera (no
-  broadcast after Oct 20); the Nov 10 5 PM special meeting has no recording or
+- **2026 — complete through November 17.** All 19 recorded meetings (8 workshops,
+  11 regulars) live on the site with embed + named transcript + chapters, and
+  caption tracks ("English (speaker-attributed)") on all 19 YouTube videos. The
+  Nov 10 workshop came from the owner's Teams recording of the room camera (TelVue
+  had nothing after Oct 20 when it was built; the broadcast, `1068442`, 3:06:32, was
+  there by 2026-11-26 and the archive keeps the Teams version); the Nov 10 5 PM
+  special meeting and the Nov 14 strategic planning retreat have no recording or
   documents. Only the Mar 3 workshop was never recorded anywhere. New meetings follow
   [OPERATIONS.md](OPERATIONS.md#the-whole-chain-in-the-order-it-has-to-run).
 - **2025 — complete.** All 19 recorded meetings are transcribed and QA'd (Jan 14,
@@ -578,7 +615,9 @@ field, which is the recorded channel title.
    thumbnail step typeset a card when the stream never shows one — see below.
    Then `playlists.py --add ID --date DATE` — nothing else puts the video in its
    year playlist.
-2. `transcribe_meeting.py MEDIA --date …` (~$0.40; a 3.8-hour workshop ≈ $1).
+2. **Only after the meeting's summaries are stored** (`summarize.py --store-dir`), refresh the
+   keyterms (`keyterms_index.py --meeting DATE --add`, then `--emit`; it exits 3 if there is no
+   packet to read), then `transcribe_meeting.py MEDIA --date …` (~$0.40; a 3.8-hour workshop ≈ $1).
    Transcode the local video yourself rather than letting `run_meeting.sh` fetch
    audio from YouTube — a fresh upload is still processing and the fetch fails.
    Draft `speakers.json` from the roll call; run with `--speakers`. **Before writing

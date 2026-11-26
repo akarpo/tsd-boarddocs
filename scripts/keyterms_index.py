@@ -258,6 +258,19 @@ def main() -> int:
         print(f"index holds {len(ix)} terms")
         return 0
 
+    # The packet is read from the stored summaries, so a meeting whose summaries are not
+    # in D1 yet yields nothing -- and "0 candidate terms" reads like a meeting with no
+    # vocabulary. 2026-11-17 was transcribed that way (store-dir had not run) and "Girl
+    # Botz" came out as "Girl Bots"/"Girl Scouts" 18 times. Exit 3 says which it is;
+    # run_meeting.sh stops on it.
+    n_sum = d1("SELECT COUNT(*) AS n FROM summaries "
+               f"WHERE url LIKE '%{a.meeting}%';")[0]["n"]
+    if n_sum == 0:
+        print(f"{a.meeting}: no stored summaries in D1, so no packet to read. Run "
+              "`summarize.py --store-dir` first; a meeting with no documents at all has "
+              "no packet terms to add.", file=sys.stderr)
+        return 3
+
     found = meeting_terms(a.meeting)
     new = {t: s for t, s in found.items() if t not in ix}
     seen_again = [t for t in found if t in ix]

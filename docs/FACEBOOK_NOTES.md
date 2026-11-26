@@ -135,6 +135,15 @@ These come from errors that were caught, some of them only after publication.
     bullet merged Machesky's figure (0:14:45) with Trudel's aide count and amendment date (0:17:05,
     0:18:45) and named neither; it now says who said what. Put a claimant's own qualifier with it
     (Machesky: the reported figure is "just under a million" until more aides are hired).
+15. **"Most of the meeting" is a measurement.** The 11-17 draft opened "Most of this one hour
+    regular meeting went to the 2025-26 audit"; the audit ran 0:12:58 to 0:29:19, 16 of 59
+    minutes. It was the largest item, and the lede now says so. Before writing "most" or "much of"
+    in a lede, take the chapter times from the description and do the subtraction.
+16. **An unidentified line is not quoted, not even as "someone added."** The 11-17 draft had
+    Trudel introducing Quinton Trudell ("no direct relation," someone added); the spec leaves that
+    line Unidentified, so it came out. The same goes for figures only an unidentified speaker gave:
+    the 11-17 "about 1.1 million dollars" from the three-year enrollment blend has no speaker
+    and is not in the post.
 
 ## Source syntax (`facebook/<date>.md`)
 
