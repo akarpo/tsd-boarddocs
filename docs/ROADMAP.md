@@ -12,18 +12,11 @@ Last reviewed **2026-11-14**.
 
 ### Next session: start here (written 2026-11-26)
 
-1. **The 2026-11-17 regular meeting is in through a settled transcript; everything after it waits
-   on the owner.** Done: 20 of 21 documents in R2 + D1 and summarized (the Athens award
-   recommendation 400s on BoardDocs, as on 11-10; five summaries carried over from byte-identical
-   11-10 files and re-pointed at 8.A/8.C/8.D), TelVue `1069128` (0:59:12) downloaded to
-   `scratch/tsd-transcripts/tsd_2026-11-17.mp4`, transcript `bb23616d…` with the packet's keyterms,
-   spec settled in `transcription/examples/2026-11-17/` (audit 0 flags, 1.9% unidentified;
-   Philippart absent, every vote 6-0). **Owner decisions pending:** (a) upload the video to YouTube
-   (public, as every meeting) — then `playlists.py --add`, `upload_transcript.py … --youtube ID`,
-   captions (`upload_captions.py --only 2026-11-17` after adding the id to MEETINGS), chapters, and
-   Facebook notes; (b) hand the September 2026 check register to tsd-checkregister
-   (`check_register_handoff.py --stage --parse`). A stray empty `parsed.pkl` sits in
-   `data/tsd-boe-data/_text/2026-11-17_…/` (a summary agent's; the owner was asked to remove it).
+1. **The 2026-11-17 regular meeting is in end to end** (2026-11-26; see the changelog): documents,
+   summaries, `2H3Dt7bWgSU` with captions and 16 chapters, transcript in D1, the September register
+   on tsd-checkregister. Only the owner's step is left: posting the Facebook notes (Word pair on the
+   Desktop, source `facebook/2026-11-17.md`). Next meetings: workshop December 1 (Troy High, 6 p.m.),
+   regular meeting December 15.
 2. **Keyterms come from stored summaries.** `keyterms_index.py --meeting` reads the `summaries`
    table, so a transcript run before `summarize.py --store-dir` gets none of its packet's terms.
    11-17's first run did exactly that ("Girl Botz" as "Girl Bots"/"Girl Scouts" 18 times) and was

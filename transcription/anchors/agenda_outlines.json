@@ -5887,5 +5887,122 @@
    "title": "MASB ALC Feedback",
    "level": 2
   }
+ ],
+ "2026-11-17": [
+  {
+   "item": "1",
+   "title": "PLEDGE OF ALLEGIANCE",
+   "level": 1
+  },
+  {
+   "item": "2",
+   "title": "RECOGNITION",
+   "level": 1
+  },
+  {
+   "item": "2.A",
+   "title": "TSD Mission Moment: Larson Girl Botz Team",
+   "level": 2
+  },
+  {
+   "item": "3",
+   "title": "ADDITIONS & DELETIONS",
+   "level": 1
+  },
+  {
+   "item": "4",
+   "title": "PUBLIC COMMUNICATION (AGENDA ITEMS)",
+   "level": 1
+  },
+  {
+   "item": "5",
+   "title": "GENERAL - CONSENT AGENDA",
+   "level": 1
+  },
+  {
+   "item": "5.A",
+   "title": "Minutes of the October 6, 2026, Board of Education Workshop",
+   "level": 2
+  },
+  {
+   "item": "5.B",
+   "title": "Minutes of the October 20, 2026, Board of Education Meeting",
+   "level": 2
+  },
+  {
+   "item": "5.C",
+   "title": "Treasurer's Report - September 2026",
+   "level": 2
+  },
+  {
+   "item": "5.D",
+   "title": "Oakland County Special Education Parent Advisory Committee Representative",
+   "level": 2
+  },
+  {
+   "item": "5.E",
+   "title": "Resolution to Approve Consent Agenda Items",
+   "level": 2
+  },
+  {
+   "item": "6",
+   "title": "PERSONNEL",
+   "level": 1
+  },
+  {
+   "item": "7",
+   "title": "CURRICULUM",
+   "level": 1
+  },
+  {
+   "item": "8",
+   "title": "BUSINESS",
+   "level": 1
+  },
+  {
+   "item": "8.A",
+   "title": "REPORT: 2025/2026 Audit",
+   "level": 2
+  },
+  {
+   "item": "8.B",
+   "title": "CONSIDERATION: 2025/2026 Audit",
+   "level": 2
+  },
+  {
+   "item": "8.C",
+   "title": "CONSIDERATION: Athens Bids",
+   "level": 2
+  },
+  {
+   "item": "8.D",
+   "title": "CONSIDERATION: Enterprise Lease Agreements",
+   "level": 2
+  },
+  {
+   "item": "9",
+   "title": "PUBLIC COMMUNICATION (NON-AGENDA ITEMS)",
+   "level": 1
+  },
+  {
+   "item": "9.A",
+   "title": "Guidelines for Public Comment",
+   "level": 2
+  },
+  {
+   "item": "10",
+   "title": "OTHER",
+   "level": 1
+  },
+  {
+   "item": "11",
+   "title": "ADJOURNMENT",
+   "level": 1
+  },
+  {
+   "item": "12",
+   "title": "Individuals with Disabilities Act Information",
+   "level": 1
+  }
  ]
 }

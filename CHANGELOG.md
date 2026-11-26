@@ -5,6 +5,30 @@ Versioning is loosely semantic; tags are pushed to GitHub (`git tag vX.Y.Z`).
 
 ## [Unreleased]
 
+### Meeting 2026-11-17 (regular) end to end — 2026-11-26
+
+- 20 of 21 documents crawled, extracted, in R2 and D1 (9 Office previews), all summarized: five
+  carried over from byte-identical 11-10 files (audit report and slides, Athens bid tabs, both Ford
+  quotes) with their meeting references re-pointed to 8.A/8.C/8.D, the rest by three agents (check
+  register, P-card, 13 short documents) and checked before storing: every figure traced, the P-card
+  lines sum to the printed $347,836.08 and the register's 11 fund totals to $5,145,006.40. The
+  Athens award recommendation 400s on BoardDocs, as on 11-10. The September 2026 register went to
+  tsd-checkregister (939 rows; 5752159, live).
+- **The P-card report is an Excel workbook named `.pdf`**; it extracted empty and never reached D1.
+  `extract_all.py` now trusts magic bytes over an unambiguous extension (c855735). D1 holds a P-card
+  report for every month since May 2024, so this was the first.
+- TelVue `1069128` (series 4132, 0:59:12) on YouTube as `2H3Dt7bWgSU`: crest-card thumbnail, 2026
+  playlist, caption track, 16 numbered chapters (QA clean), description pushed.
+- Transcript `bb23616d…` (the second run: the first, `44c31989…`, ran before the summaries were
+  stored, so `keyterms_index.py` found no packet terms and "Girl Botz" came out as "Girl Bots" and
+  "Girl Scouts" 18 times). Spec in `transcription/examples/2026-11-17/` (9b57b02): cluster H is the
+  Plante Moran presenter at the podium, not Haupt; C held the Girl Botz coach, Potts and two of
+  DiPilato's lines; DiPilato named from the library (0.63-0.64) and Trudel's hand-off ("We'll let
+  Christine figure that out"); Philippart absent (the chair), every vote 6-0; audit 0 flags, 1.9%
+  unidentified.
+- Facebook notes source `facebook/2026-11-17.md` (quotes checked by the script; every number traced
+  to the transcript or the packet), Word files on the Desktop.
+
 ### 11-10 Facebook post: the aide figure corrected, and a figure QA — 2026-11-14
 
 - **The post overstated the aide cut about threefold.** "(almost 160 aide positions were part of
