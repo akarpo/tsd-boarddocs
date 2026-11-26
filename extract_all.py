@@ -8,7 +8,9 @@ Legacy formats (.doc, .ppt) go through the macOS `textutil` and LibreOffice
 through OCR (`ocrmypdf`/`tesseract`).
 
 An extension is a hint, not a fact: files are sniffed by magic bytes when the
-suffix has no extractor, which is how a board packet saved as `.tmp` was found.
+suffix has no extractor, which is how a board packet saved as `.tmp` was found,
+and when a suffix with an unambiguous signature (.pdf, OOXML, images) names
+bytes of another type, which is how an Excel P-Card report saved as `.pdf` was.
 A PDF that yields text is not necessarily a PDF that yields *usable* text — a
 subset font with no ToUnicode CMap decodes to glyph ids like `/0/1/2/i255`, and
 a scanned page yields a few bytes of header. Both are re-run through OCR and the
@@ -237,7 +239,9 @@ def text_pptx(p: Path) -> str:
 
 def text_xlsx(p: Path) -> str:
     try:
-        wb = openpyxl.load_workbook(str(p), data_only=True, read_only=True)
+        # A file object, not the path: openpyxl refuses a path whose suffix is not
+        # an Excel one, and a sniffed workbook can arrive named `.pdf`.
+        wb = openpyxl.load_workbook(p.open("rb"), data_only=True, read_only=True)
     except Exception:
         return ""
     parts = []
@@ -441,7 +445,25 @@ def sniff(p: Path):
     for sig, ext in MAGIC:
         if head.startswith(sig):
             return ext
+    if head.startswith(b"PK\x03\x04"):
+        # An OOXML package is a zip; its top-level part folder names the type.
+        try:
+            with zipfile.ZipFile(p) as z:
+                names = z.namelist()
+        except Exception:
+            return None
+        for prefix, ext in (("xl/", ".xlsx"), ("word/", ".docx"), ("ppt/", ".pptx")):
+            if any(n.startswith(prefix) for n in names):
+                return ext
     return None
+
+
+# Extensions whose magic bytes are unambiguous. When one of these names a file
+# whose bytes say something else, the bytes win: the September 2026 P-Card
+# Report was posted as `September 2026 P Card Report.pdf` but is an Excel
+# workbook, and the PDF reader returned nothing for it ("empty extraction").
+# OLE (.doc/.ppt/.xls share one signature) is deliberately not in this list.
+STRICT_MAGIC_EXTS = {".pdf", ".docx", ".xlsx", ".pptx", ".png", ".jpg", ".jpeg"}
 
 
 EXTRACT = {
@@ -505,6 +527,12 @@ def main():
                 continue
             summary["rechecked"] += 1
         fn = EXTRACT.get(ext)
+        if fn is not None and ext in STRICT_MAGIC_EXTS:
+            real = sniff(p)
+            norm = {".jpeg": ".jpg"}
+            if real and norm.get(real, real) != norm.get(ext, ext) and real in EXTRACT:
+                fn, ext = EXTRACT[real], real
+                summary["sniffed"] += 1
         if fn is None:
             # The suffix is a hint, not a fact. A whole board workshop was
             # sitting in the corpus as `101811WkspMtg.tmp` -- a PDF that the
