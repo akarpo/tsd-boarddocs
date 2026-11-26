@@ -10,7 +10,31 @@ Last reviewed **2026-11-14**.
 
 ## Where things stand
 
-### Next session: start here (written 2026-11-14)
+### Next session: start here (written 2026-11-26)
+
+1. **The 2026-11-17 regular meeting is in through a settled transcript; everything after it waits
+   on the owner.** Done: 20 of 21 documents in R2 + D1 and summarized (the Athens award
+   recommendation 400s on BoardDocs, as on 11-10; five summaries carried over from byte-identical
+   11-10 files and re-pointed at 8.A/8.C/8.D), TelVue `1069128` (0:59:12) downloaded to
+   `scratch/tsd-transcripts/tsd_2026-11-17.mp4`, transcript `bb23616d…` with the packet's keyterms,
+   spec settled in `transcription/examples/2026-11-17/` (audit 0 flags, 1.9% unidentified;
+   Philippart absent, every vote 6-0). **Owner decisions pending:** (a) upload the video to YouTube
+   (public, as every meeting) — then `playlists.py --add`, `upload_transcript.py … --youtube ID`,
+   captions (`upload_captions.py --only 2026-11-17` after adding the id to MEETINGS), chapters, and
+   Facebook notes; (b) hand the September 2026 check register to tsd-checkregister
+   (`check_register_handoff.py --stage --parse`). A stray empty `parsed.pkl` sits in
+   `data/tsd-boe-data/_text/2026-11-17_…/` (a summary agent's; the owner was asked to remove it).
+2. **Keyterms come from stored summaries.** `keyterms_index.py --meeting` reads the `summaries`
+   table, so a transcript run before `summarize.py --store-dir` gets none of its packet's terms.
+   11-17's first run did exactly that ("Girl Botz" as "Girl Bots"/"Girl Scouts" 18 times) and was
+   re-run. `run_meeting.sh` does not check; it should refuse when the meeting has no summaries.
+3. **`summarize.py --prep-batches` text repeats ~100 tokens at every chunk boundary** (it joins
+   overlapping chunks). Agents summing a listing from the batch `text` overcount; on 11-17 all three
+   used the `_text` files instead. Fix: build the batch text from `_text/<meeting>/<file>.txt`.
+4. **Caption drain of 2026-11-15:** `drain.log` reports all three tracks (02-03, 04-07, 08-18)
+   "updated" and the queue empty; not yet confirmed against YouTube with `caption_status.py`.
+
+### Start-here list of 2026-11-14 (kept until its items are confirmed)
 
 1. **Three caption tracks owe one line each: 2026-02-03, 2026-04-07, 2026-08-18.** A drain was
    armed for 2026-11-15 03:15 ET (`scratch/caption-drain/`, gitignored). First look:

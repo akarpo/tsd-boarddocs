@@ -1,0 +1,139 @@
+{
+ "_comment": "2026-11-17 Regular Meeting. Resolved from evidence: motions and supports the chair names, named hand-offs, name plates and close-ups on camera (frames from the local TelVue file), a self-introduction, and ECAPA voiceprints scored line by line against the cross-meeting library blended with this meeting's anchored turns (transcription/examples/2026-11-17/reattrib.py, the 2026-11-10 method). Lines where voice and context do not agree are 'Unidentified speaker'.",
+ "speakers": [
+  {
+   "name": "Vital Anne",
+   "description": "Board President 2026; usually chairs: announces agenda items, asks for resolutions, calls votes; addressed as Mrs. Anne"
+  },
+  {
+   "name": "Emina Alic",
+   "description": "Trustee, addressed as Mrs. Alic; moves and supports motions"
+  },
+  {
+   "name": "Matt Haupt",
+   "description": "Trustee; often reads the suggested resolutions aloud; STT may write his name as Mr. Hauff"
+  },
+  {
+   "name": "Audra Melton",
+   "description": "Trustee, addressed as Dr. Melton"
+  },
+  {
+   "name": "Nancy Philippart",
+   "description": "Trustee, addressed as Dr. Philippart; 2025 Board President"
+  },
+  {
+   "name": "Ayesha Potts",
+   "description": "Trustee, addressed as Ms. Potts"
+  },
+  {
+   "name": "Stephanie Zendler",
+   "description": "Trustee, addressed as Mrs. Zendler or Stephanie; sometimes attends virtually"
+  },
+  {
+   "name": "Richard Machesky",
+   "description": "Superintendent, Dr. Machesky; frames items, strategy and budget direction"
+  },
+  {
+   "name": "Dan Trudel",
+   "description": "Assistant Superintendent for Business Services; presents budget, finance and construction items, often sharing a screen"
+  },
+  {
+   "name": "Quinton Trudell",
+   "description": "Plante Moran auditor (not district staff; a different person from Dan Trudel); presents the 2025/2026 audit report with slides after Dan Trudel introduces him; speaks at length about fund balance, revenue and expenditures"
+  },
+  {
+   "name": "Christine DiPilato",
+   "description": "Assistant Superintendent for Secondary Instruction (not on the identification roster for this run; named from the voice library)"
+  }
+ ],
+ "mapping": {
+  "A": "Vital Anne",
+  "B": "Richard Machesky",
+  "C": "Ayesha Potts",
+  "D": "Emina Alic",
+  "E": "Christine DiPilato",
+  "F": "Matt Haupt",
+  "G": "Dan Trudel",
+  "H": "Quinton Trudell",
+  "I": "Unidentified speaker",
+  "J": "Audra Melton",
+  "K": "Ayesha Potts",
+  "L": "Stephanie Zendler",
+  "M": "Landon Ibrahim",
+  "N": "Sahibajit Singh",
+  "O": "Shyanne Kurzynski",
+  "P": "Ahyoung Song"
+ },
+ "splits": [
+  {
+   "cluster": "C",
+   "at_ms": 480000,
+   "before": "Judy Bunao",
+   "after": "Ayesha Potts",
+   "note": "the Girl Botz coach spoke at the podium 0:03:03-0:07:46 (self-introduction; camera 0:04:50; voice 0.95-1.00 to her own turns); C's later lines are Potts (motion 8.B, comments)"
+  },
+  {
+   "cluster": "E",
+   "at_ms": 1800000,
+   "before": "Unidentified speaker",
+   "after": "Christine DiPilato",
+   "note": "E's one early line is photo-op banter (best voice Zendler 0.40, below the bar); its Athens parking answers 0:33:38-0:34:45 score DiPilato 0.64 / 0.40 / 0.58, each with a margin of 0.19 or more"
+  }
+ ],
+ "reassign": [
+  {
+   "name": "Christine DiPilato",
+   "start_ms": [
+    1987945,
+    2002378
+   ]
+  },
+  {
+   "name": "Sahibajit Singh",
+   "start_ms": [
+    2444063
+   ]
+  },
+  {
+   "name": "Shyanne Kurzynski",
+   "start_ms": [
+    2581960
+   ]
+  },
+  {
+   "name": "Unidentified speaker",
+   "start_ms": [
+    569830,
+    659248,
+    662629,
+    671109,
+    809680,
+    1495145,
+    1601320,
+    1603300,
+    1854010,
+    2034530,
+    2060999,
+    2639328,
+    2640234
+   ]
+  }
+ ],
+ "utterance_splits": [
+  {
+   "start_ms": 2899423,
+   "at_ms": 2902703,
+   "after": "Audra Melton",
+   "note": "0:48:19 the chair's 'Dr. Melton?' runs into Melton's 'Yeah, just to, uh, to piggyback on Ms.', which J continues with 'Potts' comments'"
+  }
+ ],
+ "notes": [
+  "Attendance: six trustees. Philippart absent (the chair at 0:06:31, when the coach thanks Dr. Nancy Philippart: 'Yeah, she's not here today'); every vote 6-0.",
+  "Motions: consent moved Haupt (F), supported Alic (D); 8.B moved Potts (C 0:29:06), supported Alic (D); 8.C moved Melton (J), supported Potts (K); 8.D moved Zendler (L), supported Potts (K).",
+  "Camera: plates read DR. RICHARD MACHESKY, Vital Anne PRESIDENT, Emina Alic VICE PRESIDENT, Matt Haupt SECRETARY, Dr. Audra Melton, AYESHA POTTS TRUSTEE, STEPHANIE ... TRUSTEE left to right; H is the guest at the podium (0:14:46, 0:25:45), not Haupt, whom the library matched for want of a reference for the guest.",
+  "Student reps by name plate: Landon Ibrahim (Troy High), Sahibajit Singh (Athens; also the chair's hand-off), Shyanne Kurzynski (TCCHS; library 0.91-0.92), Ahyoung Song (International Academy East).",
+  "Quinton Trudell: spelled as in the 8.B resolution ('as presented by Quinton Trudell from Plante Moran'); introduced by Dan Trudel. Judy Bunao: spelled as in public coverage of Girl Botz (C&G News).",
+  "DiPilato was not on the identification roster for this run; her lines are named from the library (129 reference lines) at 0.63-0.64 on two lines, with the adjacent lines of the same answer top-ranked for her by margins of 0.19 or more. The camera stayed on the dais left during the answer and does not show her.",
+  "Unidentified: photo-op banter (0:09:29-0:11:11, incl. two lines that score Zendler 0.57, below the 0.60 bar), 0:13:29 'No direct relation' (Trudel 0.31), 0:24:55 'That's accurate.', 0:26:41 '12,000.', 0:26:43 'Bottom line, that's over a million dollars' (Anne 0.34 vs Trudel 0.30, a near-tie), 0:30:54 (Anne 0.54 vs Alic 0.54), two chair-cluster fragments of the Athens answer (0:33:54, 0:34:20), and two sub-second student-report interjections."
+ ]
+}
