@@ -79,6 +79,14 @@ BoardDocs link); `/api/meeting?date=&name=` returns that meeting's documents in
 agenda order. The site's **📅 Browse meetings** view renders a year-collapsible
 timeline; picking a meeting shows its full document set.
 
+Building the meeting list reads every row of `chunks` (its metadata columns are FTS5
+UNINDEXED, so nothing can index them), so the built rows are stored in `meetings_cache` with a
+signature of their inputs: FTS5's structure record, which every committed write to `chunks`
+rewrites, plus the `recordings` (date, name) list. A view checks the signature (~100 rows) and
+rebuilds only when it has moved, so no writer has to invalidate anything; the response header
+`x-meetings-cache` says `hit`, `miss` or `off`. Before 2026-11-29 every view rebuilt it, at
+~1.15M rows read, 86% of the database's reads that month.
+
 ## BoardDocs deep-links
 
 `boarddocs_unids.json` maps BoardDocs file UNIDs → `{meeting_unid, name}` and

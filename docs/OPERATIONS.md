@@ -420,7 +420,10 @@ extraction) are therefore neither searchable nor viewable; they remain reachable
 through the per-document BoardDocs deep-link.
 
 The site is API-driven (`/api/meetings`, `/api/meeting`), so a D1 insert is enough to
-make a meeting appear — there is no redeploy step.
+make a meeting appear — there is no redeploy step. The meeting list is stored in
+`meetings_cache`, but any committed write to `chunks` or `recordings` makes the next view
+rebuild it (ARCHITECTURE, "Meeting browse"), so there is nothing to clear after an ingest.
+`DELETE FROM meetings_cache` is always safe; the next view rebuilds it (~96k rows read).
 
 ### Why this isn't automated
 

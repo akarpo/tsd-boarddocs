@@ -5,6 +5,33 @@ Versioning is loosely semantic; tags are pushed to GitHub (`git tag vX.Y.Z`).
 
 ## [Unreleased]
 
+### The meeting list is stored between writes — 2026-11-29
+
+- **The cause:** `/api/meetings` (the 📅 Browse meetings timeline, also read by
+  `download_troysd.py`) rebuilt itself on every view, at ~1.15M D1 rows read and 3-7 s of query
+  time each. From 11-04 to 11-29 it ran 46 times and read 52.4M of the database's 60.9M rows (86%).
+  `chunks` is FTS5, so its metadata columns cannot be indexed: the GROUP BY scanned the table once,
+  then the recordings `NOT EXISTS` scanned it again for each of the 50 recordings. Equal daily
+  totals (1,151,846 on 11-17, 11-21 and 11-23) were not a scheduled job, only unchanged data. The
+  account went over the Free plan's 5M rows a day on 11-12, 11-13, 11-14 and 11-26.
+- **The fix:** new table `meetings_cache` (`schema/0016_meetings_cache.sql`, applied before
+  deploy) holds the built rows next to a signature: FTS5's structure record (`chunks_data` id 10)
+  plus the `recordings` (date, name) list. A view reads the signature (~100 rows) and rebuilds only
+  if it moved. No writer needs to clear anything: SQLite 3.54 rewrote the record on every write
+  tested (insert, delete, UNINDEXED-only update, insert+delete in one transaction, batch,
+  optimize), left it alone on reads and no-op updates, and never repeated a value over 2,000
+  writes. The rebuild query now scans `chunks` once (a materialized CTE): 96k rows instead of 1.2M,
+  with the same 437 rows in the same order on the live database. `boarddocs_url` is still mapped
+  per request. New response header `x-meetings-cache: hit | miss | off`.
+- **QA:** the old and new Workers ran side by side under `wrangler dev` on identical local
+  databases through 16 states (before the migration; new meeting; rename; type change; docs
+  deleted under a recording; recording added, re-pointed, removed; a summary row; optimize; a
+  no-op update; a corrupt, non-list and emptied cache). The two lists were equal at every step,
+  and the cache state was right at every step. A deliberately frozen signature was caught: the new
+  meeting went missing.
+- ROADMAP: "Move document metadata out of the FTS table", the root cause, which still costs ~49k
+  rows for a meeting page, a passage fetch and each delete by id.
+
 ### Documentation and QA pass — 2026-11-26
 
 - **Clean:** 3,411 documents = 3,411 summaries = 3,411 `sum:` rows; 45,796 chunks (+320 for

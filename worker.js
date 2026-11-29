@@ -1021,6 +1021,77 @@ async function handleAssistant(request, env, url, ctx) {
   return json({ error: "not found" }, 404);
 }
 
+// ----- /api/meetings: the browse timeline, stored between writes -----
+// Building the list reads every row of `chunks`: its metadata columns are FTS5 UNINDEXED, so no
+// index can serve a GROUP BY or a lookup on them. Built on every request, as it was until
+// 2026-11-29, it read ~1.15M rows a view (one scan for the list, then one more per recording for
+// the NOT EXISTS): 86% of the database's reads in November, and on its own enough to cross the
+// Free plan's 5M rows a day. Now the rows sit in `meetings_cache` (schema/0016) beside a
+// signature of their inputs, and are rebuilt only when the signature moves. The signature is
+//   * FTS5's structure record (`chunks_data` id 10). Every committed write to `chunks` rewrites
+//     it (insert, delete, any UPDATE including one to an UNINDEXED column, a batch, optimize),
+//     and it carries a write counter, so it never returns to an earlier value. No writer
+//     (tsd-ingest, upload_d1.py, reconcile_chunks.py, a hand-run `wrangler d1 execute`) has to
+//     remember to invalidate anything. Checked against SQLite 3.54 on 2026-11-29.
+//   * the (date, name) pairs in `recordings`, the list's only other input.
+// The check reads ~100 rows; a rebuild ~96k (the CTE scans `chunks` once, not once per
+// recording). boarddocs_url is mapped per request, so a new bd_links.js applies on deploy.
+// Read the signature BEFORE building: a write that lands mid-build then leaves a stale
+// signature next to fresh rows (rebuilt again next time), never the reverse.
+const MEETING_GROUPS =
+  "SELECT meeting_date, meeting_name, meeting_type, count(DISTINCT file) AS docs, min(file) AS samplefile " +
+  "FROM chunks WHERE source!='summary' GROUP BY meeting_date, meeting_name";
+
+async function buildMeetingRows(env) {
+  // A recording with no BoardDocs documents (the League of Women Voters candidate forum) is
+  // still a meeting: it has a transcript and chapters, so it is listed with docs=0. `g` keeps
+  // the empty-date groups so the NOT EXISTS matches exactly what the per-recording scan of
+  // `chunks` used to; the list itself drops them. The fallback is for a database without
+  // `recordings`.
+  try {
+    const { results } = await env.DB.prepare(
+      `WITH g AS MATERIALIZED (${MEETING_GROUPS}) ` +
+      "SELECT meeting_date, meeting_name, meeting_type, docs, samplefile FROM g WHERE meeting_date!='' " +
+      "UNION ALL SELECT r.meeting_date, r.meeting_name, 'Recording' AS meeting_type, 0 AS docs, NULL AS samplefile " +
+      "FROM recordings r WHERE NOT EXISTS (SELECT 1 FROM g WHERE g.meeting_date=r.meeting_date AND g.meeting_name=r.meeting_name) " +
+      "ORDER BY meeting_date DESC, meeting_name"
+    ).all();
+    return results || [];
+  } catch {
+    const { results } = await env.DB.prepare(
+      `SELECT meeting_date, meeting_name, meeting_type, docs, samplefile FROM (${MEETING_GROUPS}) ` +
+      "WHERE meeting_date!='' ORDER BY meeting_date DESC, meeting_name"
+    ).all();
+    return results || [];
+  }
+}
+
+// -> { rows, state }: state is "hit" (stored rows), "miss" (rebuilt and stored) or "off" (no
+// signature, e.g. before migration 0016: rebuilt every time, as before).
+async function meetingRows(env, ctx) {
+  let s = null;
+  try {
+    s = await env.DB.prepare(
+      "SELECT (SELECT hex(block) FROM chunks_data WHERE id=10) AS fts, " +
+      "(SELECT group_concat(k, char(10)) FROM (SELECT meeting_date||'|'||meeting_name AS k FROM recordings ORDER BY 1)) AS recs, " +
+      "(SELECT sig FROM meetings_cache WHERE id=1) AS cached_sig, (SELECT body FROM meetings_cache WHERE id=1) AS body"
+    ).first();
+  } catch { s = null; }
+  const sig = s && s.fts ? s.fts + "\n" + (s.recs || "") : null;
+  if (sig && s.cached_sig === sig) {
+    try {
+      const rows = JSON.parse(s.body);
+      if (Array.isArray(rows)) return { rows, state: "hit" };
+    } catch { /* unreadable body: rebuild and overwrite it */ }
+  }
+  const rows = await buildMeetingRows(env);
+  if (!sig) return { rows, state: "off" };
+  const put = env.DB.prepare("INSERT OR REPLACE INTO meetings_cache (id, sig, body, built_at) VALUES (1, ?1, ?2, ?3)")
+    .bind(sig, JSON.stringify(rows), nowIso()).run().catch(() => {});
+  if (ctx && ctx.waitUntil) ctx.waitUntil(put); else await put;
+  return { rows, state: "miss" };
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -1052,28 +1123,16 @@ export default {
         return json(s || {});
       }
       if (p === "/api/meetings") {
-        // Timeline: one row per meeting (newest first) with a document count.
-        // A recording with no BoardDocs documents (the League of Women Voters candidate
-        // forum) is still a meeting here: it has a transcript and chapters, so it is
-        // listed with docs=0. The fallback query is for a database without `recordings`.
-        const DOCS = "SELECT meeting_date, meeting_name, meeting_type, count(DISTINCT file) AS docs, min(file) AS samplefile " +
-          "FROM chunks WHERE source!='summary' AND meeting_date!='' GROUP BY meeting_date, meeting_name";
-        let results;
-        try {
-          ({ results } = await env.DB.prepare(
-            DOCS + " UNION ALL SELECT r.meeting_date, r.meeting_name, 'Recording' AS meeting_type, 0 AS docs, NULL AS samplefile " +
-            "FROM recordings r WHERE NOT EXISTS (SELECT 1 FROM chunks c WHERE c.source!='summary' " +
-            "AND c.meeting_date=r.meeting_date AND c.meeting_name=r.meeting_name) " +
-            "ORDER BY meeting_date DESC, meeting_name"
-          ).all());
-        } catch {
-          ({ results } = await env.DB.prepare(DOCS + " ORDER BY meeting_date DESC, meeting_name").all());
-        }
-        const meetings = (results || []).map((m) => ({
+        // Timeline: one row per meeting (newest first) with a document count. Stored between
+        // writes; see meetingRows(). x-meetings-cache says which path served it.
+        const { rows, state } = await meetingRows(env, ctx);
+        const meetings = rows.map((m) => ({
           date: m.meeting_date, name: m.meeting_name, type: m.meeting_type, docs: m.docs,
           boarddocs_url: m.samplefile ? bdLink({ meeting_date: m.meeting_date, file: m.samplefile }) : null,
         }));
-        return json({ meetings });
+        const res = json({ meetings });
+        res.headers.set("x-meetings-cache", state);
+        return res;
       }
       if (p === "/api/meeting") {
         const date = url.searchParams.get("date") || "", name = url.searchParams.get("name") || "";

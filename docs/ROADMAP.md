@@ -244,6 +244,29 @@ leaves a literal `/Users/CHANGEME/.local/bin` — a nonexistent directory, harml
 back to `command not found`. A launcher script that resolves `claude` at startup and fails loudly
 would remove the class of error. Only worth it if it bites again.
 
+### Move document metadata out of the FTS table
+`chunks` is an FTS5 table, and its metadata columns (`id`, `url`, `file`, `meeting_date`,
+`meeting_name`, `meeting_type`, `agenda_item`, `source`) are UNINDEXED: no index can be built on
+them, so every lookup that is not a full-text MATCH reads all ~49,000 rows. Measured from
+2026-11-04 to 11-29 (GraphQL `d1QueriesAdaptiveGroups`): opening a meeting (`/api/meeting`),
+fetching a passage by id (`fetchCore`), the url lookups behind search results, and each
+`DELETE FROM chunks WHERE id=?` from an ingest or `reconcile_chunks.py` read ~49k rows apiece
+(the 53 deletes on 11-13 read 2.6M). The meeting list had the same cause at 1.15M a view and is
+stored between writes since 2026-11-29 (`meetings_cache`, see the changelog): that removed most of
+the reads, not the cause.
+The fix is a regular metadata table keyed by the FTS rowid, indexed on `id`, `url` and
+`(meeting_date, meeting_name)`, with the FTS table keeping only what it searches (`title`, `text`)
+and readers joining on rowid. Every writer changes (the tsd-ingest Worker's `/d1insert` and
+`/summaryput`, `upload_d1.py`, `summarize.py`, `scripts/ingest_meeting.sh`,
+`scripts/reconcile_chunks.py`) and so does every reader in `worker.js`, so it wants a migration
+that rebuilds both tables, an old-vs-new parity check of every endpoint, and `reconcile_chunks.py`
+extended to the new table. `meetings_cache` can stay (a check costs ~100 rows).
+Why it matters: the README and ARCHITECTURE say everything runs on the free tier, but the
+account has been on Workers Paid ($5/month) since 2026-09-24. In the 30 days to 11-29 this
+database went over the Free plan's 5M rows read a day on 11-12, 11-13, 11-14 and 11-26, and some
+requests use more than the Free plan's 10 ms of CPU. When this lands, re-measure, and either
+correct those lines or get back under both limits.
+
 ---
 
 ## Later
