@@ -4,7 +4,7 @@ Open work, newest planning first. This is the single forward-looking list — `C
 records what happened, this records what has not. When an item ships, move a line to the
 changelog and delete it here rather than leaving a checked box behind.
 
-Last reviewed **2026-11-26**.
+Last reviewed **2026-11-29**.
 
 ---
 
@@ -25,6 +25,12 @@ Last reviewed **2026-11-26**.
    absent trustee. Until then, read the spec's notes before accepting a move onto a trustee.
 3. **Owner decisions waiting** (items under "Next"): one spelling per speaker, and the eight held
    renames to settle on video.
+4. **The 12-01 workshop is the first ingest since the meeting list is stored** (added 2026-11-29;
+   see the changelog). Once its documents are in D1, Browse meetings should list it straight
+   away, and `curl -sD- -o /dev/null https://tsd-boarddocs.karpowitsch.org/api/meetings | grep
+   x-meetings-cache` should read `miss` once, then `hit`. If the meeting is missing while the
+   header reads `hit`, the signature missed a write: run `DELETE FROM meetings_cache` to get the
+   site right, then fix `meetingRows()` in `worker.js`.
 
 The 2026-11-14 start-here list is closed: the three caption tracks it owed (02-03, 04-07, 08-18)
 are current on YouTube (`caption_status.py`, 2026-11-26; drained 2026-11-15 08:20 UTC), and the
@@ -261,11 +267,10 @@ and readers joining on rowid. Every writer changes (the tsd-ingest Worker's `/d1
 `scripts/reconcile_chunks.py`) and so does every reader in `worker.js`, so it wants a migration
 that rebuilds both tables, an old-vs-new parity check of every endpoint, and `reconcile_chunks.py`
 extended to the new table. `meetings_cache` can stay (a check costs ~100 rows).
-Why it matters: the README and ARCHITECTURE say everything runs on the free tier, but the
-account has been on Workers Paid ($5/month) since 2026-09-24. In the 30 days to 11-29 this
-database went over the Free plan's 5M rows read a day on 11-12, 11-13, 11-14 and 11-26, and some
-requests use more than the Free plan's 10 ms of CPU. When this lands, re-measure, and either
-correct those lines or get back under both limits.
+Why it matters: with the meeting list stored, November's heaviest day would have been 2.7M rows
+read (11-26, a QA pass). That is under the Free plan's 5M a day, but not by much, and nearly all
+of it is these whole-table lookups and deletes. When this lands, re-measure and update
+ARCHITECTURE, "Cost and limits".
 
 ---
 

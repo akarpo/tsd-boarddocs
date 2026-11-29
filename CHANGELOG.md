@@ -5,7 +5,25 @@ Versioning is loosely semantic; tags are pushed to GitHub (`git tag vX.Y.Z`).
 
 ## [Unreleased]
 
-### The meeting list is stored between writes — 2026-11-29
+### Documentation pass — 2026-11-29
+
+- **The free-tier claim made accurate.** README and ARCHITECTURE said everything runs on
+  Cloudflare's free tier. They now say it is built to fit it, and ARCHITECTURE has a new "Cost and
+  limits" table measured from 11-04 to 11-29: the account is on Workers Paid; D1 reads went over
+  the Free 5M a day on four days, all from the meeting list, and with the list stored the heaviest
+  day would have been 2.7M (92% of the rest is other whole-table reads of `chunks`); writes peaked at ~54k a day; the database is 394 MB (Free cap 500);
+  p99 CPU was under 8 ms on every day but 11-18, and requests over 10 ms happened only on 11-15
+  (12 ms) and 11-18 (16 ms); requests peaked at ~1,400 a day.
+- **ARCHITECTURE:** the D1 row of the resources table lists every table group, not just `chunks` +
+  `summaries`. The schema section says which columns are UNINDEXED and what a non-MATCH filter on
+  them costs.
+- **OPERATIONS:** a "Schema changes" section: how a `schema/` migration is applied (before the
+  push), why `IF NOT EXISTS` is preferred (0015's `ADD COLUMN` cannot be re-run), and where the
+  tables without a migration file come from. **TOOLING:** a `schema/` row.
+- **ROADMAP:** reviewed 11-29. Start-here item 4: the 12-01 workshop is the first real ingest since
+  the meeting list is stored, with the check to run. The metadata item's closing paragraph now gives
+  the 2.7M figure and points to "Cost and limits".
+- The 86% figure is dated 11-04 to 11-29 everywhere (it said "November" in two comments).
 
 - **The cause:** `/api/meetings` (the 📅 Browse meetings timeline, also read by
   `download_troysd.py`) rebuilt itself on every view, at ~1.15M D1 rows read and 3-7 s of query
@@ -29,6 +47,9 @@ Versioning is loosely semantic; tags are pushed to GitHub (`git tag vX.Y.Z`).
   no-op update; a corrupt, non-list and emptied cache). The two lists were equal at every step,
   and the cache state was right at every step. A deliberately frozen signature was caught: the new
   meeting went missing.
+- **Live** (`6539f58`, deployed 15:15 UTC): the first view was a `miss` (0.85 s), the next two
+  `hit`s (~0.2 s). All three responses were byte-identical to the one saved just before the
+  deploy (437 meetings). The Worker's signature query reads 103 rows in 1.1 ms.
 - ROADMAP: "Move document metadata out of the FTS table", the root cause, which still costs ~49k
   rows for a meeting page, a passage fetch and each delete by id.
 

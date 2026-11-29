@@ -4,7 +4,8 @@
 Education document from BoardDocs, builds a full-text index + AI summaries, and
 serves it three ways from a single Cloudflare Worker. Retrieval runs on our
 infrastructure; the **visitor's own AI does the generation**, so there is no
-per-answer LLM cost. Everything runs on Cloudflare's free tier.
+per-answer LLM cost. It is built to fit Cloudflare's free tier
+([Cost and limits](#cost-and-limits)).
 
 ## The three front doors (one retrieval core)
 
@@ -32,7 +33,7 @@ Anthropic remote connectors, so one implementation works in both ecosystems.
 |---|---|---|
 | Worker | `tsd-boarddocs` (Git-connected) | serves site + `/api/*` + `/mcp` |
 | Static assets | `public/` (`[assets]` binding `ASSETS`) | the website |
-| D1 | database `tsd-boarddocs` (`DB`) | `chunks` (FTS5) + `summaries` tables |
+| D1 | database `tsd-boarddocs` (`DB`) | `chunks` (FTS5) + `summaries`; `recordings` / `transcript_utts` / `transcript_anchors`; `meetings_cache`; the sign-in and SMS tables ([ACCESS_CONTROL](ACCESS_CONTROL.md), [SMS_ROUTING](SMS_ROUTING.md)) |
 | R2 | bucket `media`, prefix `troysd-boarddocs/` (`MEDIA`) | source PDFs, public at `media.karpowitsch.org/troysd-boarddocs/` |
 | Custom domain | `tsd-boarddocs.karpowitsch.org` | production |
 
@@ -40,6 +41,20 @@ Ingest also uses a **throwaway Worker `tsd-ingest`** whose bindings write D1 + R
 with exact keys. It lives in `~/Downloads/tsd-boarddocs-keysandsupportingfiles/`,
 outside the repo, because it string-compares an inline secret — see
 [OPERATIONS](OPERATIONS.md#the-support-folder-keys--ingest-worker).
+
+## Cost and limits
+
+The design targets Cloudflare's free tier, but the Cloudflare account this runs in has been on
+Workers Paid ($5/month) since 2026-09-24. Measured for this database and Worker from 2026-11-04
+to 11-29 (GraphQL analytics; Worker figures are sampled), against the Free plan's limits:
+
+| Free limit | Here |
+|---|---|
+| D1: 5M rows read a day, per account; past it, queries fail until 00:00 UTC | Over on 11-12, 11-13, 11-14 and 11-26, all from the meeting list rebuilding on every view (~1.15M rows each). With the list stored between writes ([Meeting browse](#meeting-browse)), the heaviest day would have been 2.7M (11-26, a QA pass). 92% of the rest came from other queries that read the whole `chunks` table (~49k rows) each time: opening a meeting, a passage by `id`, deletes by `id`, QA counts; see the ROADMAP item "Move document metadata out of the FTS table". |
+| D1: 100,000 rows written a day | At most ~54k (11-13, the archive correction). |
+| D1: 500 MB per database | 394 MB on 11-29, growing with each meeting. |
+| Workers: 10 ms CPU per request | p99 under 8 ms on every day but 11-18 (10.5 ms). The only requests over 10 ms: 12 ms on 11-15 and 16 ms on 11-18. |
+| Workers: 100,000 requests a day, per account | At most ~1,400 a day. |
 
 ## Search (D1 FTS5)
 
@@ -85,7 +100,7 @@ signature of their inputs: FTS5's structure record, which every committed write 
 rewrites, plus the `recordings` (date, name) list. A view checks the signature (~100 rows) and
 rebuilds only when it has moved, so no writer has to invalidate anything; the response header
 `x-meetings-cache` says `hit`, `miss` or `off`. Before 2026-11-29 every view rebuilt it, at
-~1.15M rows read, 86% of the database's reads that month.
+~1.15M rows read: 86% of the database's reads from 11-04 to 11-29.
 
 ## BoardDocs deep-links
 
@@ -148,6 +163,10 @@ automated from GitHub Actions. See
 
 `summaries` is a separate D1 table (`url`, `paragraph`, `page`, `verbose`,
 `updated`), joined in at display time — refreshing summaries never touches chunks.
+
+Every field except `title` and `text` is an FTS5 `UNINDEXED` column. FTS5 cannot index those, so
+a filter on one that is not a `MATCH` (a meeting's documents, a passage by `id`, a delete by
+`id`) reads the whole table, ~49k rows. Only full-text search and rowid lookups are cheap.
 
 ## Key design decisions
 

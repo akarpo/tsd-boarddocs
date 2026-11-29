@@ -148,6 +148,21 @@ git push                                       # triggers the Worker build
 wrangler deploy --dry-run --outdir /tmp/wdry   # bundle + validate locally (catches import/size issues)
 ```
 
+### Schema changes (`schema/`)
+
+The D1 migrations are numbered SQL files, applied by hand to the live database **before**
+pushing a Worker that reads them:
+
+```bash
+npx wrangler d1 execute tsd-boarddocs --remote --file schema/0016_meetings_cache.sql
+```
+
+Prefer `CREATE ... IF NOT EXISTS` so that a second run does no harm. An `ALTER TABLE ... ADD
+COLUMN`, as in 0015, fails if it is run twice. The folder starts at 0011, and no file in the repo
+creates `chunks` or `summaries`. `transcription/upload_transcript.py` creates `recordings`,
+`transcript_utts` and `transcript_anchors` if they are missing. The live DDL is the reference:
+`SELECT name, sql FROM sqlite_master`.
+
 ## The support folder (keys + ingest worker)
 
 Two things stay **outside** the repository, in

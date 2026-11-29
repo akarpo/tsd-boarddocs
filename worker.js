@@ -1025,7 +1025,7 @@ async function handleAssistant(request, env, url, ctx) {
 // Building the list reads every row of `chunks`: its metadata columns are FTS5 UNINDEXED, so no
 // index can serve a GROUP BY or a lookup on them. Built on every request, as it was until
 // 2026-11-29, it read ~1.15M rows a view (one scan for the list, then one more per recording for
-// the NOT EXISTS): 86% of the database's reads in November, and on its own enough to cross the
+// the NOT EXISTS): 86% of the database's reads from 11-04 to 11-29, and enough to cross the
 // Free plan's 5M rows a day. Now the rows sit in `meetings_cache` (schema/0016) beside a
 // signature of their inputs, and are rebuilt only when the signature moves. The signature is
 //   * FTS5's structure record (`chunks_data` id 10). Every committed write to `chunks` rewrites

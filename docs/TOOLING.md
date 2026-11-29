@@ -94,6 +94,7 @@ Recording → named transcript → site. Full guide: [TRANSCRIPTION.md](TRANSCRI
 | `public/transcription-card.html` → `public/transcription-og.png` | Its 1200×630 link preview. `scripts/build_transcription_card.py` screenshots the card in headless Chrome and stamps the PNG's sha256[:10] into the page's og:image / twitter:image `?v=`; re-run it after editing the card. |
 | `bd_links.js` | **Generated** from `boarddocs_unids.json`: doc → BoardDocs meeting UNID map, bundled into the worker for deep-links. Regenerate after a crawl (see OPERATIONS). |
 | `wrangler.toml` | Worker config: `main`, `[assets]`, `DB` (D1), `MEDIA` (R2) bindings. |
+| `schema/00NN_*.sql` | D1 migrations (0011 to 0016), applied by hand before the Worker that needs them; see OPERATIONS, "Schema changes". |
 | `_tsd_ingest/worker.js` | **Outside this repo**, in `~/Downloads/tsd-boarddocs-keysandsupportingfiles/` (it holds an inline secret). Ingest worker: `/r2put` (exact-key R2), `/d1insert` (batch chunks), `/summaryput` (summaries + `sum:` rows), `/urls` (distinct source-doc urls in D1, for `--new-only`). |
 
 ## Automation

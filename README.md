@@ -11,8 +11,9 @@ AI summaries, and serves it three ways from one Cloudflare Worker:
    tools while on the page (via `document.modelContext`, origin-trial).
 
 Retrieval runs on your infrastructure; **the visitor's own AI does the
-generation**, so there's no per-answer LLM cost. The whole system runs on
-Cloudflare's **free tier** (D1 + R2 + Workers).
+generation**, so there's no per-answer LLM cost. It is built to fit Cloudflare's
+**free tier** (D1 + R2 + Workers); [ARCHITECTURE, "Cost and limits"](docs/ARCHITECTURE.md#cost-and-limits)
+has where it stands against those limits.
 
 ## What you can do
 
@@ -70,13 +71,14 @@ SERVE (Cloudflare Worker — worker.js)
 
 DATA
   D1 database "tsd-boarddocs"  — chunks (FTS5) + summaries
-                                 + recordings / transcript_utts / transcript_anchors; free tier
+                                 + recordings / transcript_utts / transcript_anchors
+                                 + meetings_cache (the stored meeting list)
   R2 media/troysd-boarddocs/   — source PDFs, public at media.karpowitsch.org
 ```
 
 Search is **keyword/BM25 over D1**, not embeddings — the corpus is dense with IDs,
 proper nouns, and dollar amounts, and we generate our own summaries, so full-text
-search fits better and stays on the free tier (no Workers AI neuron cap). Workers
+search fits better and needs no Workers AI (no neuron cap). Workers
 AI + Vectorize were dropped in v0.4.
 
 ## Scripts / tooling
