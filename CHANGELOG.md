@@ -5,6 +5,29 @@ Versioning is loosely semantic; tags are pushed to GitHub (`git tag vX.Y.Z`).
 
 ## [Unreleased]
 
+### Meeting 2026-12-01 (workshop) end to end — 2026-12-02
+
+- 11 documents crawled (headless-browser fallback after a 403), extracted, in R2 and D1 (37 chunks, 6
+  Office previews, 11 deep-link ids), summarized inline and checked before storing: every number in a
+  summary traced to that document's own text, names checked the same way, read back from D1 equal.
+  The Athens bid tabulation is byte-identical to the 11-10 and 11-17 copies; its summary was carried
+  from 11-17, re-pointed to 3.B, with the residue note corrected (see the corrections entry). The
+  stored meeting list behaved as designed: `hit` before the ingest, `miss` once, then `hit`.
+- Keyterms from the packet; `eduCLIMBER` (lowercase first letter, so the shape test drops it) and
+  `OLLA` added to the curated list.
+- TelVue `1071158` (series 5075, 2:47:03; the room camera's Teams-style recording at Troy High) on
+  YouTube as `Xb0DHvU3OzY`: typeset crest thumbnail, 2026 playlist, caption track (current), 35
+  numbered chapters (numbering valid, every discussed item covered), description pushed.
+- Transcript `6d288863…`, nine clusters. Spec in `transcription/examples/2026-12-01/` (`reattrib.py`,
+  `build_spec.py`, `speakers.json`): D was Recker's presentation with seven of Haupt's lines (the
+  identifier called all of D Haupt); seven lines under Alic's cluster are Potts (library alone
+  0.64-0.83, close-ups); E is Alic ("like Mina is saying"); guests Nicole Gervais (Chartwells), Kyle
+  Anderson, Dr. Jordan Dennis, Dr. David Recker, each limited to the window they presented in.
+  Zendler and Melton absent (the chair); Philippart not heard, and the spec claims nothing about her.
+  Audit 0 flags; 3.1% of words unidentified. D1: 983 lines, 12 speaker labels, 35 anchors.
+- Facebook notes source `facebook/2026-12-01.md` (quotes pass the transcript check; every number
+  traced to the transcript or the packet), Word pair on the Desktop.
+
 ### Corrections: the Athens bid-tab summaries and the 11-10 Facebook post — 2026-12-02
 
 - **Two stored summaries miscounted the template residue.** The Athens BP#4A bid tabulation

@@ -369,6 +369,30 @@ KEEP / MOVE / UNSURE / SHORT). Four things worth carrying forward:
 - **Philippart's absence came from the chair**, not from a missing cluster: the coach thanked
   her and the chair said "she's not here today" (0:06:31); every vote was 6-0.
 
+**2026-12-01: nine clusters for twelve voices, at Troy High.** The workshop met away from the board
+room; TelVue's file is the room camera's Teams-style recording (two speaker-tracking close-ups over a
+wide strip) and diarization returned only nine clusters. Each cluster still had one dominant voice, so
+the line-level method (`transcription/examples/2026-12-01/reattrib.py`, then `build_spec.py`, which
+writes the spec from the rows plus the hand decisions) did the work. What carried over:
+
+- **Seeds come from names the room says.** "Matt, any questions?", "David, I have a question", "to
+  Christine's point", "like Mina is saying", "pass it over to Kyle". The identifier had named D (5,000
+  words) Matt Haupt; D was Dr. David Recker's presentation with seven of Haupt's lines inside it.
+- **Check a surprise against the library alone.** Seven lines in Alic's cluster scored Potts at
+  0.57-0.83, a trustee nobody had named. Re-scored without this meeting's seeds they held (0.64-0.83
+  against Alic 0.14-0.30), and the close-ups showed the woman from 11-17's AYESHA POTTS plate speaking.
+  To do it, build `REF` from the settled specs only and score the disputed lines against it.
+- **Presenters get windows.** Gervais and Anderson left after the lunch item, Recker after math, and
+  Dennis spoke only during eduCLIMBER; outside those windows their clusters are other people's
+  interjections. A spec allows one `split` per cluster, so the second edge of a window is `reassign`
+  rows (built by `build_spec.py`).
+- **The library now has 11-10.** `reattrib.py` adds the settled 11-10 spec that `discover()` still skips
+  (ROADMAP, "Grow the voice library"). 12-01 itself becomes settled, adding references for Recker,
+  Dennis and Gervais.
+
+Result: 0 audit flags, 3.1% of words unidentified (282 lines, nearly all one- and two-word interjections
+under the sub-1.5 s rule).
+
 **A new settled meeting changes the library too (QA 2026-11-26).** 11-17's five strong Potts
 lines lifted her reference from unusable (median 0.37) to 0.54, and `propose_fixes.py` then
 proposed moving ten 2026-09-01 lines (317 words, mostly Zendler's) to Potts, who was absent that

@@ -4,33 +4,34 @@ Open work, newest planning first. This is the single forward-looking list — `C
 records what happened, this records what has not. When an item ships, move a line to the
 changelog and delete it here rather than leaving a checked box behind.
 
-Last reviewed **2026-11-29**.
+Last reviewed **2026-12-02**.
 
 ---
 
 ## Where things stand
 
-### Next session: start here (written 2026-11-26, after the QA pass)
+### Next session: start here (written 2026-12-02, after the 12-01 workshop)
 
-1. **The 2026-11-17 regular meeting is in end to end** (see the changelog): documents, summaries,
-   `2H3Dt7bWgSU` with captions and 16 chapters, transcript in D1, the September register on
-   tsd-checkregister; all re-verified in the 11-26 QA pass. **Owner's step:** post the Facebook
-   notes (Word pair on the Desktop, source `facebook/2026-11-17.md`). If the post is edited live,
-   bring the source into line (FACEBOOK_NOTES rule 13). Next meetings: workshop Tuesday,
-   December 1 (Troy High, 6 p.m.), regular meeting Tuesday, December 15.
+1. **The 2026-12-01 workshop is in end to end** (see the changelog): 11 documents and summaries,
+   TelVue `1071158` on YouTube (id in the changelog) with captions and 35 chapters, the transcript in
+   D1, and Facebook notes on the Desktop (source `facebook/2026-12-01.md`). **Owner's steps:** post the
+   12-01 notes, and the 11-17 notes, which were never published (not in the group's published or
+   scheduled content on 2026-12-02; source `facebook/2026-11-17.md`, its caveat updated on 12-02, Word
+   pair to regenerate with `scripts/facebook_notes.py`). Next meeting: regular, Tuesday, December 15,
+   where the Athens bid package 4A ($36,724,827.60) is the one action item from 12-01.
 2. **`propose_fixes.py` does not read attendance.** With 11-17 in the library, Potts's reference
    rose from 0.37 to 0.54 and the tool proposed ten 2026-09-01 lines to her, though that meeting's
    spec records her absent (not applied). Give specs a structured `absent: [...]` list (09-01:
-   Potts; 11-17: Philippart; backfill from the notes) and have the tool refuse moves onto an
-   absent trustee. Until then, read the spec's notes before accepting a move onto a trustee.
+   Potts; 11-17: Philippart; 12-01: Zendler, Melton; backfill from the notes) and have the tool refuse
+   moves onto an absent trustee. Until then, read the spec's notes before accepting a move onto a trustee.
 3. **Owner decisions waiting** (items under "Next"): one spelling per speaker, and the eight held
    renames to settle on video.
-4. **The 12-01 workshop is the first ingest since the meeting list is stored** (added 2026-11-29;
-   see the changelog). Once its documents are in D1, Browse meetings should list it straight
-   away, and `curl -sD- -o /dev/null https://tsd-boarddocs.karpowitsch.org/api/meetings | grep
-   x-meetings-cache` should read `miss` once, then `hit`. If the meeting is missing while the
-   header reads `hit`, the signature missed a write: run `DELETE FROM meetings_cache` to get the
-   site right, then fix `meetingRows()` in `worker.js`.
+4. **12-01 confirmed the stored meeting list** (`meetings_cache`): `x-meetings-cache` read `hit`
+   before the ingest, `miss` once after it, then `hit`, with 438 meetings and 12-01 at the top. Nothing
+   left to check.
+
+The 2026-11-26 start-here list is closed: 11-17's owner step is carried into item 1 above, and item 4
+(the stored list's first real ingest) passed on 12-01.
 
 The 2026-11-14 start-here list is closed: the three caption tracks it owed (02-03, 04-07, 08-18)
 are current on YouTube (`caption_status.py`, 2026-11-26; drained 2026-11-15 08:20 UTC), and the
