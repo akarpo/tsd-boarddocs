@@ -113,6 +113,13 @@ These come from errors that were caught, some of them only after publication.
     `<p><br></p>` for each blank line, `<strong>`/`<em>`) with a synthetic `paste` event after a
     real click in the editor; Facebook keeps the bold, italics and empty paragraphs. Verify the
     editor's block, bold and italic counts before pressing Post.
+    **Editing a live post** (2026-12-02, same editor): `document.execCommand('insertText')` ignores a
+    scripted selection and appends at the end, and scripted `delete` does nothing. What works is
+    selecting the phrase with a DOM `Range`, waiting a moment, then typing the replacement as real
+    keystrokes (the extension's `type` action); the typed text keeps the italic of the paragraph it
+    replaces. Typing a word such as "December" opens Facebook's mention list: click elsewhere in the
+    text to close it before Save. Check the editor text against the source (word count and a hash of
+    the whitespace-collapsed text) before Save, and again on the reloaded permalink.
 12. **A figure about an earlier decision comes from that decision's document, not from a
     sentence at this meeting.** The 11-10 post said "(almost 160 aide positions were part of the
     $12 million in cuts)". Trudel had said the aides "were part of the overall $12 million in
@@ -144,6 +151,14 @@ These come from errors that were caught, some of them only after publication.
     line Unidentified, so it came out. The same goes for figures only an unidentified speaker gave:
     the 11-17 "about 1.1 million dollars" from the three-year enrollment blend has no speaker
     and is not in the post.
+
+17. **A plan is the speaker's, with the speaker's hedge.** The 11-10 post said the Troy High JV
+    baseball field "comes to the Board at the December 1 workshop" and, in the caveat, that "the rest
+    of the Athens bids" did too. Machesky had said "likely ... in December" and Trudel "hoping" by
+    December 1; the field was not on the 12-01 agenda, and 12-01 brought eleven Athens trades with
+    more due in January. Corrected in the live post on 2026-12-02. A date or next step said at the
+    meeting goes in the post as that person's expectation ("Machesky said it would likely come in
+    December"), not as fact, and that goes for the caveat too, which has no speaker to hide behind.
 
 ## Source syntax (`facebook/<date>.md`)
 

@@ -5,6 +5,30 @@ Versioning is loosely semantic; tags are pushed to GitHub (`git tag vX.Y.Z`).
 
 ## [Unreleased]
 
+### Corrections: the Athens bid-tab summaries and the 11-10 Facebook post — 2026-12-02
+
+- **Two stored summaries miscounted the template residue.** The Athens BP#4A bid tabulation
+  (byte-identical at 11-10 `1.b.`, 11-17 `8.C.` and 12-01) carries a Chippewa Valley "Site List" and
+  seven Huron Valley Schools master-planning sheets (Oak Valley, White Lake, Lakeland, Milford,
+  Administration, Grounds, Transportation); the 11-10 and 11-17 summaries said two sheets. All three
+  tiers re-stored with the same wording as the 12-01 summary (only the residue sentences changed; read
+  back from D1 equal). Backup of the old text in `scratch/backups/bidtabs-residue-2026-12-02/`.
+- **The 11-10 post stated two plans as facts.** The JV baseball field bullet ended "It comes to the
+  Board at the December 1 workshop", and the caveat sent "the rest of the Athens bids and the baseball
+  field" there. Machesky had said "likely ... in December" (3:02:24), Trudel "hoping" by December 1
+  (3:05:22); 12-01 had no baseball item and brought eleven Athens trades, with about $14 million more
+  due in January (Trudel, 12-01 2:28:50). Now "Machesky said it would likely come to the Board in
+  December, and Trudel hoped to have the final amount by the December 1 workshop", and "the next round
+  of Athens bids to the December 1 workshop, and the baseball field likely in December". Edited in the
+  live post from Chrome; the reloaded permalink equals the source word for word (1,737 words, same
+  hash; 13 bold, 5 italic). The body's "Trudel said ... the rest come to the December 1 workshop"
+  reports what he said and stands. FACEBOOK_NOTES rule 17, and a live-editing note under rule 11.
+- **11-17 source caveat** (the post is not published: not in the group's published or scheduled
+  content on 2026-12-02): "the other trades' contracts come to the board in December" is now "the other
+  trades come to the board in rounds (eleven went to the December 1 workshop, and Trudel expects more
+  in January)". Every other Athens figure and quote in both posts was re-checked against the
+  transcripts and packets.
+
 ### Documentation pass — 2026-11-29
 
 - **The free-tier claim made accurate.** README and ARCHITECTURE said everything runs on
